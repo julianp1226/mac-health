@@ -8,10 +8,10 @@ A menu bar app that shows the health of your Mac.
 
 | Section | Readings |
 |---|---|
+| Processor | Load, heat state, top apps |
+| Memory | Used, pressure, swap, top apps |
 | Battery | Charge, time remaining, maximum capacity, measured capacity, charge cycles, condition |
 | Storage | Used and free space, drive self-check, largest folders on request |
-| Memory | Used, pressure, swap, top apps |
-| Processor | Load, heat state, top apps |
 | Security | FileVault, System Integrity Protection, Gatekeeper, firewall |
 | Upkeep | macOS version, pending updates, time since restart, Time Machine |
 | Network | Wi-Fi signal, link speed, internet round trip |

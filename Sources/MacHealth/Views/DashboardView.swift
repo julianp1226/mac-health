@@ -25,10 +25,10 @@ struct DashboardContent: View {
         VStack(spacing: 10) {
             VerdictHeader(issues: model.issues.filter(\.listedAtTop), hasData: model.lastUpdated != nil)
             AskPanel(model: model)
+            CPUCard(model: model)
+            MemoryCard(model: model)
             if model.state.hasBattery { BatteryCard(model: model) }
             StorageCard(model: model)
-            MemoryCard(model: model)
-            CPUCard(model: model)
             SecurityCard(model: model)
             UpkeepCard(model: model)
             NetworkCard(model: model)

@@ -50,6 +50,7 @@ enum Diagnostics {
             line("design mAh", battery.designCapacityMah)
             line("maximum capacity %", battery.maximumCapacityPercent)
             line("condition", battery.condition)
+            line("temperature °C", state.temperatures.batteryCelsius)
         } else {
             print("no battery")
         }
@@ -58,6 +59,7 @@ enum Diagnostics {
         line("total bytes", state.storage?.totalBytes)
         line("free bytes", state.storage?.freeBytes)
         line("SMART", state.storage?.smartStatus)
+        line("drive temperature °C", state.temperatures.driveCelsius)
 
         print("== Memory")
         line("total bytes", state.memory?.totalBytes)
@@ -74,6 +76,7 @@ enum Diagnostics {
         line("load averages", state.loadAverages)
         line("cores", state.coreCount)
         line("thermal", state.thermalLabel)
+        line("chip temperature °C", state.temperatures.chipCelsius)
         for app in state.topByCPU { print("  \(app.name): \(app.cpuPercent)%") }
 
         print("== Security")

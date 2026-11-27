@@ -45,6 +45,21 @@ enum Fmt {
         scaled(Double(bytes), base: 1024)
     }
 
+    static func temperature(_ celsius: Double) -> String {
+        temperatureFormatter.string(from: Measurement(value: celsius, unit: UnitTemperature.celsius))
+    }
+
+    static func degrees(_ celsius: Double) -> String {
+        let local = Measurement(value: celsius, unit: UnitTemperature.celsius).converted(to: UnitTemperature(forLocale: .current))
+        return "\(Int(local.value.rounded()))°"
+    }
+
+    private static let temperatureFormatter: MeasurementFormatter = {
+        let formatter = MeasurementFormatter()
+        formatter.numberFormatter.maximumFractionDigits = 0
+        return formatter
+    }()
+
     private static func scaled(_ bytes: Double, base: Double) -> String {
         let units = ["bytes", "KB", "MB", "GB", "TB"]
         var value = bytes

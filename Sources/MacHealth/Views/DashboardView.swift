@@ -27,6 +27,7 @@ struct DashboardContent: View {
             AskPanel(model: model)
             CPUCard(model: model)
             MemoryCard(model: model)
+            if !model.state.temperatures.isEmpty { TemperatureCard(model: model) }
             if model.state.hasBattery { BatteryCard(model: model) }
             StorageCard(model: model)
             SecurityCard(model: model)
@@ -239,10 +240,36 @@ struct CPUCard: View {
                     value: String(format: "%.1f across %d cores", state.loadAverages[1], state.coreCount),
                     issue: model.issue("cpuLoad"))
             }
-            Row(label: "Heat", value: state.thermalLabel, issue: model.issue("heat"))
             RankedList(caption: "Top apps",
                        items: state.topByCPU.filter { $0.cpuPercent >= 0.1 }
                            .map { ($0.name, String(format: "%.0f%%", $0.cpuPercent)) })
+        }
+    }
+}
+
+struct TemperatureCard: View {
+    @ObservedObject var model: HealthModel
+
+    var body: some View {
+        let temperatures = model.state.temperatures
+        Card(title: "Temperature", symbol: "thermometer.medium", level: model.level(for: .temperature)) {
+            HStack(spacing: 0) {
+                if let celsius = temperatures.chipCelsius {
+                    TemperatureGauge(celsius: celsius, scale: .chip, level: model.state.thermalLevel, symbol: "cpu", name: "Chip")
+                }
+                if let celsius = temperatures.batteryCelsius {
+                    TemperatureGauge(celsius: celsius, scale: .battery, level: TemperatureThresholds.battery.level(for: celsius),
+                                     symbol: "battery.75percent", name: "Battery")
+                }
+                if let celsius = temperatures.driveCelsius {
+                    TemperatureGauge(celsius: celsius, scale: .drive, level: TemperatureThresholds.drive.level(for: celsius),
+                                     symbol: "internaldrive", name: "Drive")
+                }
+            }
+            .padding(.top, 4)
+            ForEach(model.issues.filter { $0.area == .temperature }) { issue in
+                IssueDetail(issue: issue)
+            }
         }
     }
 }

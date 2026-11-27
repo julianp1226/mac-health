@@ -6,7 +6,7 @@ enum Level: Int, Comparable {
 }
 
 enum Area {
-    case battery, storage, memory, cpu, security, upkeep, network
+    case battery, storage, memory, cpu, temperature, security, upkeep, network
 }
 
 struct SettingsLink {
@@ -49,9 +49,18 @@ struct HealthState {
     var security: SecurityInfo?
     var upkeep: UpkeepInfo?
     var network: NetworkInfo?
+    var temperatures = Temperatures()
 
     var topByCPU: [AppUsage] { Array(apps.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(4)) }
     var topByMemory: [AppUsage] { Array(apps.sorted { $0.memoryBytes > $1.memoryBytes }.prefix(4)) }
+
+    var thermalLevel: Level {
+        switch thermal {
+        case .critical: return .bad
+        case .serious: return .warn
+        default: return .good
+        }
+    }
 
     var thermalLabel: String {
         switch thermal {
@@ -87,6 +96,11 @@ enum HealthRules {
             }
         }
 
+        if let celsius = state.temperatures.batteryCelsius, celsius >= TemperatureThresholds.battery.hotAt {
+            add("batteryHeat", .temperature, .warn, "Battery is hot",
+                "\(Fmt.temperature(celsius)). Sustained heat wears a battery faster.")
+        }
+
         if let storage = state.storage {
             if let smart = storage.smartStatus, smart != "Verified", smart != "Not Supported" {
                 add("drive", .storage, .bad, "The drive is reporting a hardware problem",
@@ -112,9 +126,9 @@ enum HealthRules {
 
         switch state.thermal {
         case .critical:
-            add("heat", .cpu, .bad, "Mac is overheating", "macOS is cutting performance hard to cool down.")
+            add("heat", .temperature, .bad, "Mac is overheating", "macOS is cutting performance hard to cool down.")
         case .serious:
-            add("heat", .cpu, .warn, "Mac is running hot", "macOS is slowing things down to manage heat.")
+            add("heat", .temperature, .warn, "Mac is running hot", "macOS is slowing things down to manage heat.")
         default:
             break
         }

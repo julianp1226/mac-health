@@ -4,6 +4,7 @@ import ServiceManagement
 
 final class Collector {
     private let cpu = CPUSampler()
+    private let sensors = TemperatureSensors()
     private var rating: BatteryHealthRating?
     private var smartStatus: String?
     private var security: SecurityInfo?
@@ -40,6 +41,7 @@ final class Collector {
         state.cpuUsage = cpu.sample()
         state.loadAverages = CPUSampler.loadAverages()
         state.thermal = ProcessInfo.processInfo.thermalState
+        state.temperatures = sensors.read()
         state.apps = ProcessCollector.usageByApp()
         state.security = security
         state.upkeep = upkeep

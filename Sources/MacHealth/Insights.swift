@@ -42,6 +42,7 @@ enum InsightPrompt {
             }
             parts.append("\(battery.cycleCount) charge cycles" + (battery.designCycleCount.map { " of \($0) rated" } ?? ""))
             if let condition = battery.condition { parts.append("condition \(condition)") }
+            if let celsius = state.temperatures.batteryCelsius { parts.append("temperature \(Fmt.temperature(celsius))") }
             let worn = (battery.maximumCapacityPercent ?? 100) < 80 || (battery.condition ?? "Normal") != "Normal"
             lines.append("Battery: " + parts.joined(separator: ", ") + ". Verdict: \(worn ? "the battery is worn" : "battery health is good").")
         } else if !state.hasBattery {
@@ -66,6 +67,7 @@ enum InsightPrompt {
             cpu.append(String(format: "5-minute load %.1f on %d cores", state.loadAverages[1], state.coreCount))
         }
         cpu.append("heat state \(state.thermalLabel)")
+        if let celsius = state.temperatures.chipCelsius { cpu.append("chip temperature \(Fmt.temperature(celsius))") }
         let busiest = state.apps.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(6).filter { $0.cpuPercent >= 0.5 }
             .map { String(format: "%@ %.0f%%", $0.name, $0.cpuPercent) }.joined(separator: ", ")
         let usage = state.cpuUsage ?? 0

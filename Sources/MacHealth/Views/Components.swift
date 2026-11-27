@@ -234,6 +234,52 @@ struct MeterFill: Shape {
     }
 }
 
+struct TemperatureGauge: View {
+    let celsius: Double
+    let scale: TemperatureScale
+    let level: Level
+    let symbol: String
+    let name: String
+
+    @StateObject private var shown: MeterValue
+
+    init(celsius: Double, scale: TemperatureScale, level: Level, symbol: String, name: String) {
+        self.celsius = celsius
+        self.scale = scale
+        self.level = level
+        self.symbol = symbol
+        self.name = name
+        _shown = StateObject(wrappedValue: MeterValue(scale.fraction(of: celsius)))
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                Circle().fill(level.color.opacity(0.12))
+                Circle().stroke(Color.primary.opacity(0.1), lineWidth: 6)
+                Circle()
+                    .trim(from: 0, to: shown.value)
+                    .stroke(level.color, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text(Fmt.degrees(celsius))
+                    .font(.title3.weight(.semibold))
+                    .monospacedDigit()
+            }
+            .frame(width: 68, height: 68)
+            Image(systemName: symbol)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .onChange(of: celsius) { _, newValue in
+            withAnimation(.smooth(duration: 0.9)) { shown.value = scale.fraction(of: newValue) }
+        }
+        .help(name)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name) temperature \(Fmt.temperature(celsius))")
+    }
+}
+
 struct RankedList: View {
     let caption: String
     let items: [(name: String, value: String)]

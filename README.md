@@ -8,13 +8,16 @@ A menu bar app that shows the health of your Mac.
 
 | Section | Readings |
 |---|---|
-| Processor | Load, heat state, top apps |
+| Processor | Load, top apps |
 | Memory | Used, pressure, swap, top apps |
+| Temperature | Chip, battery and drive |
 | Battery | Charge, time remaining, maximum capacity, measured capacity, charge cycles, condition |
 | Storage | Used and free space, drive self-check, largest folders on request |
 | Security | FileVault, System Integrity Protection, Gatekeeper, firewall |
 | Upkeep | macOS version, pending updates, time since restart, Time Machine |
 | Network | Wi-Fi signal, link speed, internet round trip |
+
+Temperatures come from an undocumented IOKit interface on Apple Silicon, so they may disappear in a future macOS; the card hides itself if the sensors can't be read.
 
 The menu bar icon changes when something needs attention. An Ask box answers questions about the readings with Apple's on-device model.
 
